@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم</title>
+    <style>
+        body { font-family: 'Arial', sans-serif; background-color: #f0f2f5; color: #333; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        #control-panel { background-color: #fff; padding: 30px; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); width: 90%; max-width: 400px; }
+        h1 { text-align: center; margin-bottom: 25px; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1em; }
+        button:hover { background-color: #218838; }
+        #status-message { text-align: center; margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="control-panel">
+        <h1>إضافة تطبيق جديد</h1>
+        <input type="text" id="appName" placeholder="أدخل اسم التطبيق" required>
+        <input type="url" id="appLink" placeholder="أدخل رابط التطبيق" required>
+        <button id="addAppButton">إضافة التطبيق</button>
+        <p id="status-message"></p>
+    </div>
+
+    <!-- Firebase SDK and Configuration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js";
+
+        // تهيئة Firebase الجديدة الخاصة بك
+        const firebaseConfig = {
+          apiKey: "AIzaSyAvrXtHEB_ygqN9h-XHOgLug_3aCh63NwQ",
+          authDomain: "test-amin-99f09.firebaseapp.com",
+          projectId: "test-amin-99f09",
+          storageBucket: "test-amin-99f09.firebasestorage.app",
+          messagingSenderId: "113688386317",
+          appId: "1:113688386317:web:95566e87bec5338f90ae44",
+          measurementId: "G-R0QFMZ646F"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const appNameInput = document.getElementById('appName');
+        const appLinkInput = document.getElementById('appLink');
+        const addButton = document.getElementById('addAppButton');
+        const statusMessage = document.getElementById('status-message');
+
+        addButton.addEventListener('click', async () => {
+            const name = appNameInput.value;
+            const link = appLinkInput.value;
+
+            if (name.trim() === '' || link.trim() === '') {
+                statusMessage.innerText = 'الرجاء ملء جميع الحقول.';
+                statusMessage.style.color = 'red';
+                return;
+            }
+
+            try {
+                const docRef = await addDoc(collection(db, "apps"), {
+                    name: name,
+                    link: link
+                });
+                statusMessage.innerText = 'تمت إضافة التطبيق بنجاح!';
+                statusMessage.style.color = 'green';
+                appNameInput.value = '';
+                appLinkInput.value = '';
+            } catch (e) {
+                console.error("Error adding document: ", e);
+                statusMessage.innerText = 'حدث خطأ أثناء الإضافة.';
+                statusMessage.style.color = 'red';
+            }
+        });
+    </script>
+
+</body>
+</html>
